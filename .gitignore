@@ -1,0 +1,28 @@
+# Salesforce
+.sfdx/
+.sf/
+.localdevserver/
+
+# Dependencies
+node_modules/
+
+# Tests & Coverage
+coverage/
+.nyc_output/
+junit-results/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.*
