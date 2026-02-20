@@ -1,0 +1,262 @@
+<template>
+    <!-- ═══════════════════════════════════════════════════════════════
+         ZONE A — Bandeau contextuel appel (visible uniquement en mode appel)
+         Designer d.school : feedback immédiat, le CDA voit le contexte d'appel
+         sans aucune action. Progressive disclosure — masqué en mode manuel.
+         ═══════════════════════════════════════════════════════════════ -->
+    <template lwc:if={isCallMode}>
+        <div class="call-banner slds-box slds-m-bottom_medium">
+            <div class="slds-grid slds-grid_vertical-center slds-wrap">
+                <div class="slds-col slds-m-right_medium slds-m-bottom_xx-small">
+                    <span class={canalBadgeClass}>{canalLabel}</span>
+                </div>
+                <div class="slds-col slds-m-right_large slds-m-bottom_xx-small">
+                    <span class="banner-label">ANI:</span>
+                    <span class="banner-value">{displayAni}</span>
+                </div>
+                <div class="slds-col slds-m-right_large slds-m-bottom_xx-small">
+                    <span class="banner-label">UCID:</span>
+                    <span class="banner-value">{ucid}</span>
+                </div>
+                <template lwc:if={vdn}>
+                    <div class="slds-col slds-m-right_large slds-m-bottom_xx-small">
+                        <span class="banner-label">VDN:</span>
+                        <span class="banner-value">{vdn}</span>
+                    </div>
+                </template>
+                <template lwc:if={uui}>
+                    <div class="slds-col slds-m-bottom_xx-small">
+                        <span class="banner-label">UUI:</span>
+                        <span class="banner-value">{uui}</span>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </template>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         ZONE B — Filtres de recherche
+         Designer d.school : 2 lignes x 4 colonnes, responsive mobile.
+         Touche Entrée = Rechercher (réflexe naturel du CDA).
+         Bouton Rechercher désactivé si aucun critère (prévention requêtes vides).
+         ═══════════════════════════════════════════════════════════════ -->
+    <lightning-card title="Recherche" icon-name="standard:search">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <!-- Ligne 1 : Téléphone + Identité -->
+            <div class="slds-grid slds-wrap slds-gutters_small">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4 slds-p-bottom_x-small">
+                    <lightning-input
+                        label="Numéro appelant"
+                        type="tel"
+                        value={filterAni}
+                        data-field="filterAni"
+                        placeholder="+212600000000"
+                        onchange={handleFilterChange}
+                        onkeyup={handleKeyUp}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4 slds-p-bottom_x-small">
+                    <lightning-input
+                        label="Numéro appelé"
+                        type="tel"
+                        value={filterDnis}
+                        data-field="filterDnis"
+                        placeholder="0522000000"
+                        onchange={handleFilterChange}
+                        onkeyup={handleKeyUp}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4 slds-p-bottom_x-small">
+                    <lightning-input
+                        label="Nom"
+                        type="text"
+                        value={filterNom}
+                        data-field="filterNom"
+                        placeholder="Nom de famille"
+                        onchange={handleFilterChange}
+                        onkeyup={handleKeyUp}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4 slds-p-bottom_x-small">
+                    <lightning-input
+                        label="Prénom"
+                        type="text"
+                        value={filterPrenom}
+                        data-field="filterPrenom"
+                        placeholder="Prénom"
+                        onchange={handleFilterChange}
+                        onkeyup={handleKeyUp}>
+                    </lightning-input>
+                </div>
+            </div>
+
+            <!-- Ligne 2 : Identifiants + Véhicule -->
+            <div class="slds-grid slds-wrap slds-gutters_small">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4 slds-p-bottom_x-small">
+                    <lightning-input
+                        label="N° de police"
+                        type="text"
+                        value={filterPolice}
+                        data-field="filterPolice"
+                        placeholder="POL-XXXXXX"
+                        onchange={handleFilterChange}
+                        onkeyup={handleKeyUp}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4 slds-p-bottom_x-small">
+                    <lightning-input
+                        label="CIN"
+                        type="text"
+                        value={filterCin}
+                        data-field="filterCin"
+                        placeholder="XX000000"
+                        onchange={handleFilterChange}
+                        onkeyup={handleKeyUp}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4 slds-p-bottom_x-small">
+                    <lightning-input
+                        label="Passeport"
+                        type="text"
+                        value={filterPasseport}
+                        data-field="filterPasseport"
+                        placeholder="N° passeport"
+                        onchange={handleFilterChange}
+                        onkeyup={handleKeyUp}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4 slds-p-bottom_x-small">
+                    <lightning-input
+                        label="Plaque immatriculation"
+                        type="text"
+                        value={filterPlaque}
+                        data-field="filterPlaque"
+                        placeholder="12345-A-6"
+                        onchange={handleFilterChange}
+                        onkeyup={handleKeyUp}>
+                    </lightning-input>
+                </div>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="slds-m-top_medium">
+                <lightning-button
+                    variant="brand"
+                    label="Rechercher"
+                    onclick={handleSearch}
+                    disabled={isSearchDisabled}
+                    icon-name="utility:search"
+                    class="slds-m-right_small">
+                </lightning-button>
+                <lightning-button
+                    variant="neutral"
+                    label="Réinitialiser"
+                    onclick={handleReset}
+                    icon-name="utility:refresh">
+                </lightning-button>
+            </div>
+        </div>
+    </lightning-card>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         SPINNER — Feedback visuel immédiat pendant la recherche
+         ═══════════════════════════════════════════════════════════════ -->
+    <template lwc:if={isLoading}>
+        <div class="slds-is-relative spinner-container slds-m-top_medium">
+            <lightning-spinner alternative-text="Recherche en cours..." size="medium">
+            </lightning-spinner>
+        </div>
+    </template>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         ZONE C — Résultats Sinistres
+         Designer d.school : tri par pertinence (Ouvert en premier),
+         navigation en un clic vers la fiche sinistre.
+         ═══════════════════════════════════════════════════════════════ -->
+    <template lwc:if={showResults}>
+        <div class="slds-m-top_medium">
+            <lightning-card icon-name="standard:case">
+                <h2 slot="title">{sinistresTitle}</h2>
+
+                <template lwc:if={isSinistresLimited}>
+                    <div class="slds-p-horizontal_medium slds-p-top_x-small">
+                        <div class="limit-warning slds-box slds-theme_warning slds-text-align_center">
+                            50 premiers résultats affichés. Affinez vos critères.
+                        </div>
+                    </div>
+                </template>
+
+                <template lwc:if={hasSinistres}>
+                    <lightning-datatable
+                        key-field="Id"
+                        data={sinistresData}
+                        columns={sinistresColumns}
+                        sorted-by={sortedBySinistres}
+                        sorted-direction={sortDirectionSinistres}
+                        onsort={handleSortSinistres}
+                        hide-checkbox-column>
+                    </lightning-datatable>
+                </template>
+
+                <template lwc:if={showNoSinistres}>
+                    <div class="slds-p-around_medium slds-text-align_center">
+                        <p class="slds-text-body_regular slds-text-color_weak">
+                            Aucun sinistre trouvé pour ces critères.
+                        </p>
+                    </div>
+                </template>
+            </lightning-card>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════
+             ZONE D — Résultats Souscriptions (Polices)
+             ═══════════════════════════════════════════════════════════ -->
+        <div class="slds-m-top_medium">
+            <lightning-card icon-name="standard:contract">
+                <h2 slot="title">{souscriptionsTitle}</h2>
+
+                <template lwc:if={isSouscriptionsLimited}>
+                    <div class="slds-p-horizontal_medium slds-p-top_x-small">
+                        <div class="limit-warning slds-box slds-theme_warning slds-text-align_center">
+                            50 premiers résultats affichés. Affinez vos critères.
+                        </div>
+                    </div>
+                </template>
+
+                <template lwc:if={hasSouscriptions}>
+                    <lightning-datatable
+                        key-field="Id"
+                        data={souscriptionsData}
+                        columns={souscriptionsColumns}
+                        sorted-by={sortedBySouscriptions}
+                        sorted-direction={sortDirectionSouscriptions}
+                        onsort={handleSortSouscriptions}
+                        hide-checkbox-column>
+                    </lightning-datatable>
+                </template>
+
+                <template lwc:if={showNoSouscriptions}>
+                    <div class="slds-p-around_medium slds-text-align_center">
+                        <p class="slds-text-body_regular slds-text-color_weak">
+                            Aucune souscription trouvée.
+                        </p>
+                    </div>
+                </template>
+            </lightning-card>
+        </div>
+    </template>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         ÉTAT INITIAL — Mode manuel, aucune recherche effectuée
+         Designer d.school : message d'invitation clair, pas de page vide.
+         ═══════════════════════════════════════════════════════════════ -->
+    <template lwc:if={showInitialMessage}>
+        <div class="slds-m-top_large slds-p-around_large slds-text-align_center initial-state">
+            <lightning-icon icon-name="utility:search" size="large" class="slds-m-bottom_medium"></lightning-icon>
+            <h3 class="slds-text-heading_medium slds-m-bottom_small">Recherche CTI</h3>
+            <p class="slds-text-body_regular slds-text-color_weak">
+                Saisissez des critères de recherche pour commencer.
+            </p>
+        </div>
+    </template>
+</template>

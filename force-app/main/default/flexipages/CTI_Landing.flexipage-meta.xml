@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Page d'atterrissage CTI — Recherche automatique et manuelle de sinistres/souscriptions lors de la prise d'appel One-X Agent.</description>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>pageTitle</name>
+                    <value>Recherche CTI</value>
+                </componentInstanceProperties>
+                <componentName>c__ctiLanding</componentName>
+                <identifier>ctiLanding</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>main</name>
+        <type>Region</type>
+    </flexiPageRegions>
+    <masterLabel>CTI Landing</masterLabel>
+    <template>
+        <name>flexipage:defaultAppFullWidthTwoColumn</name>
+    </template>
+    <type>AppPage</type>
+</FlexiPage>
